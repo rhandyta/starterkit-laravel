@@ -1,58 +1,164 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Starter Kit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Starter kit Laravel 13 yang sudah dikonfigurasi dengan **Tailwind CSS v4**, **Vite 8**, **jQuery 4**, **Bunny Fonts (`Instrument Sans`)**, serta struktur layout Blade modular untuk halaman publik.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Laravel 13 & PHP 8.3+** — Basis kerangka kerja Laravel terbaru (`laravel/framework: ^13.17`) dengan SQLite sebagai konfigurasi database default di `.env.example`.
+- **Tailwind CSS v4** — Terintegrasi langsung melalui `@tailwindcss/vite` pada [resources/css/app.css](resources/css/app.css) dengan tema font default `Instrument Sans`.
+- **Vite 8 + Laravel Vite Plugin** — Bundling aset CSS/JS dan integrasi Bunny Fonts (`Instrument Sans` bobot `400`, `500`, `600`) di [vite.config.js](vite.config.js).
+- **jQuery 4 + Setup CSRF Otomatis** — `jquery` (`^4.1.0`) diekspos secara global (`window.$` dan `window.jQuery`) dan otomatis menyertakan header `X-CSRF-TOKEN` dari meta tag pada setiap request AJAX di [resources/js/app.js](resources/js/app.js).
+- **Struktur Layout Blade Publik** — Template dasar sudah terpecah menjadi layout utama, header (SEO & Open Graph meta tags, CSRF token, `@vite`, `@stack('css')`), footer (`@stack('scripts')`), navbar placeholder, dan contoh halaman beranda.
+- **Alat Pengembangan Laravel** — Dilengkapi `laravel/pint`, `laravel/pail`, `laravel/pao`, `laravel/tinker`, dan `phpunit/phpunit` (`^12.5.12`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Prasyarat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **PHP** `^8.3`
+- **Composer**
+- **Node.js & npm**
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Instalasi
 
-## Agentic Development
+### Menggunakan Script Composer (Direkomendasikan)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Repository ini menyediakan script `setup` di [composer.json](composer.json) untuk menyiapkan seluruh aplikasi sekaligus:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/rhandyta/starterkit-laravel.git
+cd starterkit-laravel
+composer run setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Perintah `composer run setup` akan menjalankan:
+1. `composer install`
+2. Menyalin `.env.example` menjadi `.env` (jika belum ada)
+3. `php artisan key:generate`
+4. `php artisan migrate --force`
+5. `npm install --ignore-scripts`
+6. `npm run build`
 
-## Contributing
+### Instalasi Manual
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Jika ingin menjalankan langkah instalasi satu per satu:
 
-## Code of Conduct
+```bash
+git clone https://github.com/rhandyta/starterkit-laravel.git
+cd starterkit-laravel
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
 
-## Security Vulnerabilities
+npm install
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+> **Catatan Windows PowerShell:** Gunakan `Copy-Item .env.example .env` sebagai pengganti `cp .env.example .env`. Pastikan file `database/database.sqlite` tersedia jika menggunakan koneksi `sqlite` default.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Menjalankan Aplikasi (Development)
+
+Jalankan mode pengembangan dengan script Composer:
+
+```bash
+composer run dev
+```
+
+Atau jalankan server Laravel dan Vite secara terpisah di dua terminal:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+Build aset untuk produksi:
+
+```bash
+npm run build
+```
+
+---
+
+## Struktur Template & Aset
+
+```text
+resources/
+├── css/
+│   └── app.css                        # Entry Tailwind CSS v4 & konfigurasi @theme
+├── js/
+│   └── app.js                         # Inisialisasi jQuery global & AJAX CSRF header
+└── views/
+    └── public/
+        ├── home.blade.php             # Contoh halaman beranda (Tailwind + jQuery)
+        ├── layouts/
+        │   └── app.blade.php          # Master layout (header + main + footer)
+        └── partials/
+            ├── header.blade.php       # Head, meta SEO/OG, CSRF, @vite, @stack('css')
+            ├── navbar.blade.php       # Placeholder partial untuk navigasi
+            └── footer.blade.php       # @stack('scripts') dan penutup HTML
+
+routes/
+└── web.php                            # Route '/' mengarah ke view 'public.home'
+```
+
+### Cara Membuat Halaman Baru
+
+Gunakan layout `public.layouts.app` pada file Blade baru Anda:
+
+```blade
+@extends('public.layouts.app')
+
+@section('title', 'Judul Halaman')
+@section('description', 'Deskripsi halaman')
+@section('keywords', 'kata, kunci')
+
+@push('css')
+    {{-- CSS khusus halaman --}}
+@endpush
+
+@section('content')
+    <div class="p-6">
+        <h1 class="text-2xl font-semibold">Halo Dunia</h1>
+    </div>
+@endsection
+
+@push('scripts')
+    <script type="module">
+        $(function () {
+            // Script jQuery khusus halaman
+        });
+    </script>
+@endpush
+```
+
+> **Catatan:** Pada [resources/views/public/partials/header.blade.php](resources/views/public/partials/header.blade.php), meta `og:title` menggunakan `@yield('title')` dan `og:description` menggunakan `@yield('description')`.
+
+---
+
+## Pengujian & Code Formatting
+
+Jalankan test suite dengan:
+
+```bash
+composer run test
+```
+
+Format kode PHP menggunakan Laravel Pint:
+
+```bash
+./vendor/bin/pint
+```
+
+---
+
+## Lisensi
+
+Proyek ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).

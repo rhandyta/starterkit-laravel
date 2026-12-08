@@ -1,4 +1,5 @@
 @include("public.partials.header")
+@include("public.partials.navbar")
     <main>
         @yield('content')
     </main>    
