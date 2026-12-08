@@ -1,5 +1,6 @@
 @extends('public.layouts.app')
 
+@section("title", "Beranda")
 @section("description", "description")
 @section("keywords", "keywords")
 @section("og:title", "og:title")
