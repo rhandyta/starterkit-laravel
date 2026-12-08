@@ -11,7 +11,8 @@ Starter kit Laravel 13 yang sudah dikonfigurasi dengan **Tailwind CSS v4**, **Vi
 - **Vite 8 + Laravel Vite Plugin** — Bundling aset CSS/JS dan integrasi Bunny Fonts (`Instrument Sans` bobot `400`, `500`, `600`) di [vite.config.js](vite.config.js).
 - **jQuery 4 + Setup CSRF Otomatis** — `jquery` (`^4.1.0`) diekspos secara global (`window.$` dan `window.jQuery`) dan otomatis menyertakan header `X-CSRF-TOKEN` dari meta tag pada setiap request AJAX di [resources/js/app.js](resources/js/app.js).
 - **Struktur Layout Blade Publik** — Template dasar sudah terpecah menjadi layout utama, header (SEO & Open Graph meta tags, CSRF token, `@vite`, `@stack('css')`), footer (`@stack('scripts')`), navbar placeholder, dan contoh halaman beranda.
-- **Alat Pengembangan Laravel** — Dilengkapi `laravel/pint`, `laravel/pail`, `laravel/pao`, `laravel/tinker`, dan `phpunit/phpunit` (`^12.5.12`).
+- **Multi-Bahasa (`id` & `en`)** — Lokalisasi Bahasa Indonesia (`id`) sebagai default dan Bahasa Inggris (`en`), lengkap dengan file terjemahan Laravel (`auth`, `pagination`, `passwords`, `validation`, `app`), middleware `SetLocale`, route pengalih bahasa, dan pemilih bahasa di navbar.
+- **Alat Pengembangan Laravel** — Dilengkapi `laravel/pint`, `laravel/pail`, `laravel/pao`, `laravel/tinker`, `laravel/boost`, dan `phpunit/phpunit` (`^12.5.12`).
 
 ---
 
@@ -90,6 +91,20 @@ npm run build
 ## Struktur Template & Aset
 
 ```text
+lang/
+├── id/                                # Bahasa Indonesia (default)
+│   ├── app.php
+│   ├── auth.php
+│   ├── pagination.php
+│   ├── passwords.php
+│   └── validation.php
+└── en/                                # Bahasa Inggris
+    ├── app.php
+    ├── auth.php
+    ├── pagination.php
+    ├── passwords.php
+    └── validation.php
+
 resources/
 ├── css/
 │   └── app.css                        # Entry Tailwind CSS v4 & konfigurasi @theme
@@ -99,14 +114,14 @@ resources/
     └── public/
         ├── home.blade.php             # Contoh halaman beranda (Tailwind + jQuery)
         ├── layouts/
-        │   └── app.blade.php          # Master layout (header + main + footer)
+        │   └── app.blade.php          # Master layout (header + navbar + main + footer)
         └── partials/
             ├── header.blade.php       # Head, meta SEO/OG, CSRF, @vite, @stack('css')
-            ├── navbar.blade.php       # Placeholder partial untuk navigasi
+            ├── navbar.blade.php       # Navigasi & pemilih bahasa (ID / EN)
             └── footer.blade.php       # @stack('scripts') dan penutup HTML
 
 routes/
-└── web.php                            # Route '/' mengarah ke view 'public.home'
+└── web.php                            # Route '/' (home) & '/locale/{locale}' (locale.switch)
 ```
 
 ### Cara Membuat Halaman Baru
@@ -140,6 +155,15 @@ Gunakan layout `public.layouts.app` pada file Blade baru Anda:
 ```
 
 > **Catatan:** Pada [resources/views/public/partials/header.blade.php](resources/views/public/partials/header.blade.php), meta `og:title` menggunakan `@yield('title')` dan `og:description` menggunakan `@yield('description')`.
+
+---
+
+## Lokalisasi (`id` & `en`)
+
+- **Default Locale:** Diatur ke `id` (Bahasa Indonesia) melalui `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=id` pada [.env.example](.env.example) serta `config/app.php`.
+- **Daftar Bahasa Didukung:** Dikonfigurasi pada `supported_locales` di [config/app.php](config/app.php) (`id` dan `en`).
+- **Mekanisme Pergantian Bahasa:** Middleware [SetLocale](app/Http/Middleware/SetLocale.php) pada grup `web` membaca locale dari session, dan route `locale.switch` (`GET /locale/{locale}` via [LocaleController](app/Http/Controllers/LocaleController.php)) menyimpan pilihan bahasa ke session lalu mengarahkan kembali ke halaman sebelumnya.
+- **Pemakaian di Blade:** Gunakan helper `__('app.key')` untuk teks UI, atau `{{ Js::from(__('app.key')) }}` saat meneruskan string terjemahan ke JavaScript.
 
 ---
 

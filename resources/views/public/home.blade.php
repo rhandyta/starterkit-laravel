@@ -1,14 +1,14 @@
 @extends('public.layouts.app')
 
-@section("title", "Beranda")
-@section("description", "description")
-@section("keywords", "keywords")
-@section("og:title", "og:title")
-@section("og:description", "og:description")
+@section("title", __('app.home.title'))
+@section("description", __('app.home.description'))
+@section("keywords", __('app.home.keywords'))
+@section("og:title", __('app.home.title'))
+@section("og:description", __('app.home.description'))
 
 @section('content')
     <button id="btn-halo" class="px-4 py-2 bg-blue-600 text-white rounded">
-        Klik Saya
+        {{ __('app.home.button') }}
     </button>
 @endsection
 
@@ -24,7 +24,7 @@
 <script type="module">
     $(function () {
         $('#btn-halo').on('click', function () {
-            alert('jQuery dan Tailwind jalan!');
+            alert({{ Js::from(__('app.home.alert')) }});
         });
     });
 </script>
