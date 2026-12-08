@@ -2,28 +2,34 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Localization;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
     /**
-     * Handle an incoming request.
+     * Set the application locale and URL defaults from the route prefix.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $supportedLocales = array_keys(config('app.supported_locales', ['id' => 'Indonesia', 'en' => 'English']));
-        $defaultLocale = config('app.locale', 'id');
-        $sessionLocale = $request->session()->get('locale');
+        $route = $request->route();
+        $routeLocale = $route?->parameter('locale');
 
-        $locale = is_string($sessionLocale) && in_array($sessionLocale, $supportedLocales, true)
-            ? $sessionLocale
-            : $defaultLocale;
+        $locale = Localization::isSupported($routeLocale)
+            ? (string) $routeLocale
+            : Localization::defaultLocale();
 
         app()->setLocale($locale);
+        URL::defaults(['locale' => $locale]);
+
+        if ($route !== null) {
+            $route->forgetParameter('locale');
+        }
 
         return $next($request);
     }

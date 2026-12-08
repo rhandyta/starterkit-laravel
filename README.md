@@ -11,7 +11,7 @@ Starter kit Laravel 13 yang sudah dikonfigurasi dengan **Tailwind CSS v4**, **Vi
 - **Vite 8 + Laravel Vite Plugin** — Bundling aset CSS/JS dan integrasi Bunny Fonts (`Instrument Sans` bobot `400`, `500`, `600`) di [vite.config.js](vite.config.js).
 - **jQuery 4 + Setup CSRF Otomatis** — `jquery` (`^4.1.0`) diekspos secara global (`window.$` dan `window.jQuery`) dan otomatis menyertakan header `X-CSRF-TOKEN` dari meta tag pada setiap request AJAX di [resources/js/app.js](resources/js/app.js).
 - **Struktur Layout Blade Publik** — Template dasar sudah terpecah menjadi layout utama, header (SEO & Open Graph meta tags, CSRF token, `@vite`, `@stack('css')`), footer (`@stack('scripts')`), navbar placeholder, dan contoh halaman beranda.
-- **Multi-Bahasa (`id` & `en`)** — Lokalisasi Bahasa Indonesia (`id`) sebagai default dan Bahasa Inggris (`en`), lengkap dengan file terjemahan Laravel (`auth`, `pagination`, `passwords`, `validation`, `app`), middleware `SetLocale`, route pengalih bahasa, dan pemilih bahasa di navbar.
+- **Multi-Bahasa Berbasis URL Prefix (`id` & `en`) & Ramah SEO** — Lokalisasi Bahasa Indonesia (`/id`, default) dan Bahasa Inggris (`/en`) dengan redirect permanen `301` dari `/` ke `/id`, tag `<link rel="canonical">`, `<link rel="alternate" hreflang="...">`, `hreflang="x-default"`, serta Open Graph `og:locale` dan `og:locale:alternate`.
 - **Alat Pengembangan Laravel** — Dilengkapi `laravel/pint`, `laravel/pail`, `laravel/pao`, `laravel/tinker`, `laravel/boost`, dan `phpunit/phpunit` (`^12.5.12`).
 
 ---
@@ -111,25 +111,27 @@ resources/
 ├── js/
 │   └── app.js                         # Inisialisasi jQuery global & AJAX CSRF header
 └── views/
+    ├── layouts/
+    │   └── public/
+    │       └── app.blade.php          # Master layout (header + navbar + main + footer)
+    ├── partials/
+    │   └── public/
+    │       ├── header.blade.php       # Head, meta SEO/OG, canonical, hreflang, CSRF, @vite
+    │       ├── navbar.blade.php       # Navigasi & pemilih bahasa (/id dan /en)
+    │       └── footer.blade.php       # @stack('scripts') dan penutup HTML
     └── public/
-        ├── home.blade.php             # Contoh halaman beranda (Tailwind + jQuery)
-        ├── layouts/
-        │   └── app.blade.php          # Master layout (header + navbar + main + footer)
-        └── partials/
-            ├── header.blade.php       # Head, meta SEO/OG, CSRF, @vite, @stack('css')
-            ├── navbar.blade.php       # Navigasi & pemilih bahasa (ID / EN)
-            └── footer.blade.php       # @stack('scripts') dan penutup HTML
+        └── home.blade.php             # Contoh halaman beranda (Tailwind + jQuery)
 
 routes/
-└── web.php                            # Route '/' (home) & '/locale/{locale}' (locale.switch)
+└── web.php                            # Redirect '/' (301 -> /id) & grup prefix '/{locale}'
 ```
 
 ### Cara Membuat Halaman Baru
 
-Gunakan layout `public.layouts.app` pada file Blade baru Anda:
+Gunakan layout `layouts.public.app` pada file Blade baru Anda:
 
 ```blade
-@extends('public.layouts.app')
+@extends('layouts.public.app')
 
 @section('title', 'Judul Halaman')
 @section('description', 'Deskripsi halaman')
@@ -154,15 +156,17 @@ Gunakan layout `public.layouts.app` pada file Blade baru Anda:
 @endpush
 ```
 
-> **Catatan:** Pada [resources/views/public/partials/header.blade.php](resources/views/public/partials/header.blade.php), meta `og:title` menggunakan `@yield('title')` dan `og:description` menggunakan `@yield('description')`.
+> **Catatan:** Pada [resources/views/partials/public/header.blade.php](resources/views/partials/public/header.blade.php), tag `canonical`, `hreflang`, `og:url`, dan `og:locale` otomatis dihasilkan dari route aktif.
 
 ---
 
-## Lokalisasi (`id` & `en`)
+## Lokalisasi (`id` & `en`) & SEO
 
-- **Default Locale:** Diatur ke `id` (Bahasa Indonesia) melalui `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=id` pada [.env.example](.env.example) serta `config/app.php`.
-- **Daftar Bahasa Didukung:** Dikonfigurasi pada `supported_locales` di [config/app.php](config/app.php) (`id` dan `en`).
-- **Mekanisme Pergantian Bahasa:** Middleware [SetLocale](app/Http/Middleware/SetLocale.php) pada grup `web` membaca locale dari session, dan route `locale.switch` (`GET /locale/{locale}` via [LocaleController](app/Http/Controllers/LocaleController.php)) menyimpan pilihan bahasa ke session lalu mengarahkan kembali ke halaman sebelumnya.
+- **URL Prefix & Default Locale:** Semua halaman publik menggunakan prefix `/{locale}` (`/id` untuk Bahasa Indonesia sebagai default, `/en` untuk Bahasa Inggris). Akses ke `/` melakukan redirect permanen `301` melalui [LocaleController](app/Http/Controllers/LocaleController.php) ke `/id` untuk mencegah duplikasi konten.
+- **Konfigurasi Bahasa:** Diatur melalui `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=id` pada [.env.example](.env.example), serta `supported_locales` dan `og_locales` di [config/app.php](config/app.php).
+- **Resolusi Locale & Route Parameter:** Middleware [SetLocale](app/Http/Middleware/SetLocale.php) (dijalankan sebelum `SubstituteBindings` di [bootstrap/app.php](bootstrap/app.php)) membaca prefix `{locale}`, menyetel `app()->setLocale()`, `URL::defaults(['locale' => $locale])`, dan menghapus parameter `locale` dari route agar controller tidak perlu menerima parameter `$locale`.
+- **Optimasi SEO Multi-Bahasa:** [Localization](app/Support/Localization.php) dan view composer di [AppServiceProvider](app/Providers/AppServiceProvider.php) menghasilkan `<link rel="canonical">` self-referencing (tanpa query string), tag `<link rel="alternate" hreflang="id|en|x-default">` dua arah, `<meta property="og:url">`, `<meta property="og:locale">`, serta `<meta property="og:locale:alternate">`.
+- **Pemilih Bahasa di Navbar:** Tautan pada [navbar.blade.php](resources/views/partials/public/navbar.blade.php) langsung mengarah ke URL versi bahasa lain dari halaman yang sama dengan atribut `hreflang` dan `lang`.
 - **Pemakaian di Blade:** Gunakan helper `__('app.key')` untuk teks UI, atau `{{ Js::from(__('app.key')) }}` saat meneruskan string terjemahan ke JavaScript.
 
 ---

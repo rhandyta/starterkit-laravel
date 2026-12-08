@@ -2,24 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Localization;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class LocaleController extends Controller
 {
     /**
-     * Switch the active application locale in the session.
+     * Permanently redirect the unprefixed root URL to the default locale home page.
      */
-    public function __invoke(Request $request, string $locale): RedirectResponse
+    public function __invoke(): RedirectResponse
     {
-        $supportedLocales = array_keys(config('app.supported_locales', ['id' => 'Indonesia', 'en' => 'English']));
-
-        if (! in_array($locale, $supportedLocales, true)) {
-            abort(404);
-        }
-
-        $request->session()->put('locale', $locale);
-
-        return back(fallback: route('home'));
+        return redirect()->route('home', [
+            'locale' => Localization::defaultLocale(),
+        ], 301);
     }
 }

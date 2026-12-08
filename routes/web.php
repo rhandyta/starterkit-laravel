@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Support\Localization;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('public.home');
-})->name('home');
+Route::get('/', LocaleController::class)->name('root');
 
-Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
+Route::prefix('{locale}')
+    ->whereIn('locale', Localization::supportedLocales())
+    ->group(function () {
+        Route::view('/', 'public.home')->name('home');
+    });
