@@ -1,4 +1,4 @@
-@extends('public.layouts.app')
+@extends('layouts.public.app')
 
 @section("title", __('app.home.title'))
 @section("description", __('app.home.description'))
