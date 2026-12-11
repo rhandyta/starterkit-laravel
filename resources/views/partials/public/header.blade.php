@@ -32,4 +32,4 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('css')
 </head>
-<body class="relative">
+<body>
