@@ -7,9 +7,9 @@
 @section("og:description", __('app.home.description'))
 
 @section('content')
-    <button id="btn-halo" class="px-4 py-2 bg-blue-600 text-white rounded">
-        {{ __('app.home.button') }}
-    </button>
+    <section class="h-dvh">
+        <h1>hello</h1>
+    </section>
 @endsection
 
 @push("css")

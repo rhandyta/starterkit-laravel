@@ -17,6 +17,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "flag-icons": "^7.8.0",
         "jquery": "^4.1.0"
     }
 }
